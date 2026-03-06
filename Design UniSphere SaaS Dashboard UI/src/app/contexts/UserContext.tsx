@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 
 export interface UserProfile {
   name: string;
@@ -12,7 +12,7 @@ export interface UserProfile {
   year: string;
   gpa: string;
   enrollmentDate: string;
-  role: 'student' | 'teacher' | 'admin';
+  role: 'student' | 'teacher' | 'admin' | string;
   avatarColor: string;
   avatarUrl?: string;
 }
@@ -42,6 +42,29 @@ const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export function UserProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile>(defaultUser);
+
+  // ST1 Integration: Fetching data from the newly created Node.js Backend API
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch('/api/users/1');
+        if (response.ok) {
+          const apiUser = await response.json();
+          // Update the React state with real data from the backend
+          setUser((prev) => ({ 
+            ...prev, 
+            name: apiUser.name, 
+            email: apiUser.email,
+            role: apiUser.role.toLowerCase() 
+          }));
+        }
+      } catch (error) {
+        console.error("Failed to fetch user from ST1 Node.js backend:", error);
+      }
+    };
+
+    fetchUserData();
+  }, []);
 
   const updateUser = (updates: Partial<UserProfile>) => {
     setUser(prev => ({ ...prev, ...updates }));
